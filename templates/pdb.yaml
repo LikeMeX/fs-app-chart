@@ -1,0 +1,20 @@
+{{- /*
+Keep at least one pod up through voluntary disruptions (cluster-autoscaler scale-down, node
+upgrades, drains). The autoscaler skips a node whose pods it cannot evict within the budget, so
+two replicas that land on the same node are no longer removed together. Rendered only when the
+Deployment runs 2+ pods: with one pod, maxUnavailable 0 would block every drain.
+*/}}
+{{- $min := ternary .Values.autoscaling.minReplicas .Values.replicaCount .Values.autoscaling.enabled | int }}
+{{- if and .Values.podDisruptionBudget.enabled (ge $min 2) }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "my-app.fullname" . }}
+  labels:
+    {{- include "my-app.labels" . | nindent 4 }}
+spec:
+  maxUnavailable: {{ .Values.podDisruptionBudget.maxUnavailable }}
+  selector:
+    matchLabels:
+      {{- include "my-app.selectorLabels" . | nindent 6 }}
+{{- end }}

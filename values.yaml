@@ -85,6 +85,12 @@ resources:
   #   cpu: 100m
   #   memory: 128Mi
 
+# PodDisruptionBudget for Deployments that run 2+ pods (replicaCount, or autoscaling.minReplicas
+# when autoscaling is on). Stops the cluster autoscaler from draining every pod of a service at once.
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+
 autoscaling:
   enabled: false
   minReplicas: 1
